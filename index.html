@@ -370,8 +370,9 @@
           <h3>Book your first visit</h3>
           <div class="row">
             <div class="field"><label for="v-name">Your name</label><input id="v-name" name="name" type="text" autocomplete="name" required></div>
-            <div class="field"><label for="v-email">Email</label><input id="v-email" name="email" type="email" autocomplete="email" required></div>
+            <div class="field"><label for="v-phone">Phone</label><input id="v-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
           </div>
+          <div class="field"><label for="v-email">Email <span class="opt">(optional)</span></label><input id="v-email" name="email" type="email" autocomplete="email"></div>
           <fieldset class="field">
             <legend>Which day?</legend>
             <div class="days" data-days></div>
@@ -393,16 +394,15 @@
             </div>
           </fieldset>
           <div class="field"><label for="v-what">What do you work on? <span class="opt">(optional)</span></label><input id="v-what" name="work" type="text" placeholder="e.g. freelance designer, startup, remote for a company abroad"></div>
-          <div class="field"><label for="v-phone">Phone <span class="opt">(optional, if a call is easier)</span></label><input id="v-phone" name="phone" type="tel" autocomplete="tel"></div>
           <label class="hp" aria-hidden="true">Leave this empty <input name="company_website" tabindex="-1" autocomplete="off"></label>
           <button class="btn dark" type="submit">Book my visit ☕</button>
           <p class="form-error" role="alert"></p>
-          <p class="note" style="margin:.5rem 0 0">We reply by email within a day to confirm. We only use your details to arrange the visit.</p>
+          <p class="note" style="margin:.5rem 0 0">We call or email you within a day to confirm. We only use your details to arrange the visit.</p>
         </div>
         <div data-step="done" class="form-done" hidden>
           <div class="cup" aria-hidden="true">☕</div>
           <h3>See you <span data-when></span>!</h3>
-          <p>We got your request and will confirm by email. Your coffee is waiting.</p>
+          <p>We got your request and will confirm by phone or email. Your coffee is waiting.</p>
           <ul class="buttons center">
             <li><a class="btn small" data-ics download="aurora-first-visit.ics" href="#">Add to calendar</a></li>
             <li><a class="btn small ghost" href="https://maps.app.goo.gl/CS66RaU6LTbjLimk7">Directions</a></li>

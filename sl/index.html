@@ -173,8 +173,9 @@
           <h3>Rezerviraj prvi obisk</h3>
           <div class="row">
             <div class="field"><label for="v-name">Ime in priimek</label><input id="v-name" name="name" type="text" autocomplete="name" required></div>
-            <div class="field"><label for="v-email">E-naslov</label><input id="v-email" name="email" type="email" autocomplete="email" required></div>
+            <div class="field"><label for="v-phone">Telefon</label><input id="v-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
           </div>
+          <div class="field"><label for="v-email">E-naslov <span class="opt">(neobvezno)</span></label><input id="v-email" name="email" type="email" autocomplete="email"></div>
           <fieldset class="field">
             <legend>Kateri dan?</legend>
             <div class="days" data-days></div>
@@ -196,16 +197,15 @@
             </div>
           </fieldset>
           <div class="field"><label for="v-what">S čim se ukvarjaš? <span class="opt">(neobvezno)</span></label><input id="v-what" name="work" type="text" placeholder="npr. oblikovalka, startup, delo na daljavo"></div>
-          <div class="field"><label for="v-phone">Telefon <span class="opt">(neobvezno)</span></label><input id="v-phone" name="phone" type="tel" autocomplete="tel"></div>
           <label class="hp" aria-hidden="true">Pusti prazno <input name="company_website" tabindex="-1" autocomplete="off"></label>
           <button class="btn dark" type="submit">Rezerviraj obisk ☕</button>
           <p class="form-error" role="alert"></p>
-          <p class="note" style="margin:.5rem 0 0">Termin potrdimo po e-pošti v enem dnevu. Podatke uporabimo samo za dogovor o obisku.</p>
+          <p class="note" style="margin:.5rem 0 0">Termin potrdimo po telefonu ali e-pošti v enem dnevu. Podatke uporabimo samo za dogovor o obisku.</p>
         </div>
         <div data-step="done" class="form-done" hidden>
           <div class="cup" aria-hidden="true">☕</div>
           <h3>Se vidimo <span data-when></span>!</h3>
-          <p>Prejeli smo tvojo prijavo in jo potrdimo po e-pošti. Kava te čaka.</p>
+          <p>Prejeli smo tvojo prijavo in jo potrdimo po telefonu ali e-pošti. Kava te čaka.</p>
           <ul class="buttons center">
             <li><a class="btn small" data-ics download="aurora-first-visit.ics" href="#">Dodaj v koledar</a></li>
             <li><a class="btn small ghost" href="https://maps.app.goo.gl/CS66RaU6LTbjLimk7">Navodila za pot</a></li>

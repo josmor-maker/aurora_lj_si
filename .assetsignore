@@ -6,4 +6,5 @@ wrangler.jsonc
 .gitignore
 CLAUDE.md
 worker.js
+supabase
 node_modules

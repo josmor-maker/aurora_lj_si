@@ -85,8 +85,8 @@
   if (!form) return;
   const lang = document.documentElement.lang === "sl" ? "sl" : "en";
   const T = {
-    en: { day: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], name: "Please tell us your name.", email: "Please add an email we can reply to.", date: "Pick a day.", viaMail: "Your email app opened with the request filled in. Press send and we will confirm.", sending: "Sending…" },
-    sl: { day: ["ned", "pon", "tor", "sre", "čet", "pet", "sob"], name: "Prosimo, vpiši ime.", email: "Prosimo, vpiši e-naslov, da ti lahko odgovorimo.", date: "Izberi dan.", viaMail: "Odprl se je tvoj e-poštni program z izpolnjenim sporočilom. Klikni pošlji in potrdili bomo termin.", sending: "Pošiljam…" },
+    en: { day: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], name: "Please tell us your name.", email: "That email doesn't look right. Fix it or leave it empty.", phone: "Please add a phone number so we can reach you.", date: "Pick a day.", viaMail: "Your email app opened with the request filled in. Press send and we will confirm.", sending: "Sending…" },
+    sl: { day: ["ned", "pon", "tor", "sre", "čet", "pet", "sob"], name: "Prosimo, vpiši ime.", email: "E-naslov ni pravilen. Popravi ga ali pusti prazno.", phone: "Prosimo, vpiši telefonsko številko, da te lahko pokličemo.", date: "Izberi dan.", viaMail: "Odprl se je tvoj e-poštni program z izpolnjenim sporočilom. Klikni pošlji in potrdili bomo termin.", sending: "Pošiljam…" },
   }[lang];
 
   // Next 10 weekdays, starting tomorrow.
@@ -121,9 +121,11 @@
     err.textContent = "";
     const data = Object.fromEntries(new FormData(form));
     if (!data.name || !data.name.trim()) return fail(T.name, "v-name");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email || "")) return fail(T.email, "v-email");
+    if ((data.phone || "").replace(/\D/g, "").length < 6) return fail(T.phone, "v-phone");
+    if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) return fail(T.email, "v-email");
     if (!data.date) return fail(T.date);
     data.lang = lang;
+    data.page = location.pathname;
 
     const label = btn.textContent;
     btn.disabled = true; btn.textContent = T.sending;
@@ -152,7 +154,7 @@
 
   function mailto(x) {
     const body = [
-      `Name: ${x.name}`, `Email: ${x.email}`, x.phone ? `Phone: ${x.phone}` : "",
+      `Name: ${x.name}`, `Phone: ${x.phone}`, x.email ? `Email: ${x.email}` : "",
       `Day: ${prettyDate(x.date)}`, `Time: ${x.time}`, `Interested in: ${x.plan}`, x.work ? `Works on: ${x.work}` : "",
     ].filter(Boolean).join("\n");
     return `mailto:info@auroracoworking.com?subject=${encodeURIComponent("First visit: " + x.name)}&body=${encodeURIComponent(body)}`;

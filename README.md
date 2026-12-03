@@ -80,3 +80,12 @@ DNS stays at FreeDNS: switching `lj.auroracoworking.com` over is one CNAME chang
 
 - The member gallery may not match who is in the building today.
 - The 3D map layout is drawn from photos, not a floor plan; desk numbers and fixed/free status in desks.json are placeholders.
+
+## Leads (first-visit form)
+
+- Visitors must give their name and phone; email is optional.
+- `worker.js` saves each lead in Supabase (org "Aurora Coworking", project `AuroraCoworking`, table `leads`). Schema and functions: `supabase/leads.sql`.
+- Every new lead posts to Aurora's Slack. The webhook is stored in Supabase Vault (`slack_webhook`), not in this repo.
+- All leads: `/admin/` (password-protected, not indexed). The password's hash is in Vault (`admin_password_hash`). To change it, run in the Supabase SQL editor:
+  `select vault.update_secret((select id from vault.secrets where name = 'admin_password_hash'), extensions.crypt('NEW-PASSWORD', extensions.gen_salt('bf')));`
+- If Resend is set up (see `worker.js`), an email copy also goes to info@auroracoworking.com.
