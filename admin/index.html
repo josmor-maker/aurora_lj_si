@@ -71,7 +71,10 @@
 
   async function load(pw) {
     const res = await fetch("/api/leads", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: pw }) });
-    if (!res.ok) throw new Error(res.status === 401 ? "Wrong password." : "Could not load leads. Try again.");
+    if (!res.ok) {
+      const e = (await res.json().catch(() => ({}))).error;
+      throw new Error(e === "locked" ? "Too many wrong passwords. Try again in 15 minutes." : res.status === 401 ? "Wrong password." : "Could not load leads. Try again.");
+    }
     return (await res.json()).leads;
   }
 

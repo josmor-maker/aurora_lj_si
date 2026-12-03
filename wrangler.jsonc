@@ -9,6 +9,8 @@
     "directory": ".",
     "binding": "ASSETS"
   },
+  // Daily 06:17 UTC: keeps the free Supabase project awake (worker.js scheduled()).
+  "triggers": { "crons": ["17 6 * * *"] },
   "vars": {
     "VISIT_TO": "info@auroracoworking.com"
   }

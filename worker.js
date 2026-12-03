@@ -3,8 +3,10 @@
 //
 // Leads are saved in Supabase (project "AuroraCoworking", see supabase/leads.sql). Saving a lead also pings
 // Aurora's Slack from inside Supabase. The Slack webhook and the /admin/ password hash live in Supabase Vault,
-// not here. The key below is Supabase's publishable key: it is safe in public code and can only call
-// submit_lead (save one lead) and admin_leads (list leads, needs the admin password).
+// not here. The Worker talks to Supabase with the secret key SUPABASE_SECRET_KEY (Cloudflare secret:
+// Workers > aurora-lj > Settings > Variables and Secrets). The publishable key below is only a fallback
+// until that secret is set; afterwards supabase/03_lock_anon.sql removes its access.
+// A daily cron (wrangler.jsonc) calls ping() so the free Supabase project is never paused for inactivity.
 //
 // Optional email copy through Resend (https://resend.com). Set these in Cloudflare (Workers > aurora-lj > Settings > Variables):
 //   RESEND_API_KEY  secret, from Resend
@@ -18,9 +20,9 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 const clean = (v, max = 300) => String(v ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, max);
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-const rpc = (fn, args) => fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+const rpc = (env, fn, args) => fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
   method: "POST",
-  headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${SUPABASE_KEY}`, "content-type": "application/json" },
+  headers: { apikey: env.SUPABASE_SECRET_KEY || SUPABASE_KEY, "content-type": "application/json" },
   body: JSON.stringify(args),
 });
 
@@ -28,12 +30,17 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/first-visit") return firstVisit(request, env);
-    if (url.pathname === "/api/leads") return leads(request);
+    if (url.pathname === "/api/leads") return leads(request, env);
 
     const res = await env.ASSETS.fetch(request);
     if (res.status !== 404) return res;
     const page = await env.ASSETS.fetch(new Request(new URL("/404", url)));
     return new Response(page.body, { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
+  },
+
+  // Daily keep-awake for Supabase (cron in wrangler.jsonc).
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(rpc(env, "ping", {}).then((r) => { if (!r.ok) console.error("supabase ping failed", r.status); }));
   },
 };
 
@@ -53,7 +60,7 @@ async function firstVisit(request, env) {
 
   // 1. Save the lead (this also pings Slack).
   let saved = false;
-  try { saved = (await rpc("submit_lead", { p: v })).ok; } catch {}
+  try { saved = (await rpc(env, "submit_lead", { p: v })).ok; } catch {}
 
   // 2. Email copy, only when Resend is set up.
   let mailed = false;
@@ -83,11 +90,12 @@ async function firstVisit(request, env) {
 }
 
 // /admin/ asks here with the password; Supabase checks it.
-async function leads(request) {
+async function leads(request, env) {
   if (request.method !== "POST") return json({ error: "method" }, 405);
   let d;
   try { d = await request.json(); } catch { return json({ error: "bad json" }, 400); }
-  const res = await rpc("admin_leads", { pw: String(d.password ?? "").slice(0, 200) });
-  if (!res.ok) return json({ error: "wrong password" }, 401);
-  return json({ leads: await res.json() });
+  const res = await rpc(env, "admin_leads", { pw: String(d.password ?? "").slice(0, 200) });
+  const out = res.ok ? await res.json() : { error: "unavailable" };
+  if (out.error) return json({ error: out.error }, out.error === "unavailable" ? 502 : 401);
+  return json({ leads: out.leads });
 }
