@@ -61,4 +61,4 @@ Special thanks: [SiliconGardens](https://silicongardens.com) and [Kyuriosity Ven
 
 ---
 
-© Aurora Coworking · Skrivnostni Otok d.o.o. so. p. [Privacy Policy & Terms of Use](https://lincolnisland.com/#terms).
+© Aurora Coworking · Skrivnostni Otok d.o.o. so. p. [Privacy notice](https://lj.auroracoworking.com/privacy/).
